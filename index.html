@@ -1,29 +1,854 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Seat — every seat is a market</title>
 <style>
-body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#3a0f2a,#0c0a14 60%);color:#f6efe4;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:56px 22px 80px}
-.k{font:11px/1 ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:#a9a0bd}
-h1{font:400 clamp(38px,8vw,64px)/1.03 Georgia,serif;letter-spacing:-.02em;margin:18px 0 20px}
-h1 em{font-style:italic;background:linear-gradient(100deg,#ff7a45,#ff3d81 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
-p{color:#d9d1e8;max-width:60ch}
-ul{padding-left:20px;color:#d9d1e8}li{margin-bottom:10px}
-.n{display:flex;gap:26px;flex-wrap:wrap;font:14px ui-monospace,monospace;border-top:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f;padding:18px 0;margin:30px 0}
-.n b{display:block;font-size:22px}
-.s{font:12px ui-monospace,monospace;color:#a9a0bd}
-a{color:#ff7a45}
-</style></head>
-<body><main>
-<p class="k">Seat · Lagos</p>
-<h1>Every seat is <em>a market.</em></h1>
-<p>A promoter guesses one ticket price and hopes. Guess low and bots take the first hour while touts keep the spread; guess high and the room stays half empty. Seat sells the venue's capacity on a Meteora bonding curve instead.</p>
-<ul>
-<li>Demand sets the price — early supporters pay the floor.</li>
-<li>A 50% → 1% fee decay makes the first minutes expensive for bots.</li>
-<li>When the curve completes the event is sold out, and the liquidity graduates into a DAMM v2 pool that becomes the resale market.</li>
-</ul>
-<div class="n"><span>SEATS<b>2,000</b></span><span>FLOOR → SOLD OUT<b>4.00 → 20.00</b></span><span>RAISED<b>17,889 USDC</b></span></div>
-<p class="s">Status: sample event, no tickets on sale. Interactive demo and devnet launch in progress — devnet transactions not yet live. Built for Meteora Shipmas 2026.</p>
-<p class="s">Pitch film: <a href="https://x.com/only_oneayomide/status/2137798106301210845">x.com/only_oneayomide</a> · Code: <a href="https://github.com/rammy-creator/seat">github.com/rammy-creator/seat</a></p>
-</main></body></html>
+  :root{
+    --ink:#0c0a14;
+    --ink-2:#141021;
+    --ink-3:#1d1730;
+    --cream:#f6efe4;
+    --muted:#a9a0bd;
+    --hot:#ff7a45;
+    --hot-2:#ff3d81;
+    --lime:#c8f24a;
+    --line:rgba(246,239,228,.12);
+    --radius:16px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(255,61,129,.18), transparent 60%),
+      radial-gradient(900px 500px at 5% 5%, rgba(255,122,69,.14), transparent 55%),
+      var(--ink);
+    color:var(--cream);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+  a{color:var(--hot);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;align-items:center;gap:14px;padding:22px 0;flex-wrap:wrap}
+  .mark{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
+  .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--hot),var(--hot-2))}
+  .badge{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);
+  }
+  .badge.warn{color:var(--lime);border-color:rgba(200,242,74,.35)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:26px 0 34px;border-bottom:1px solid var(--line)}
+  h1{
+    font-family:var(--serif);font-weight:400;letter-spacing:-.02em;
+    font-size:clamp(38px,6.4vw,72px);line-height:1.02;margin:0 0 18px;
+  }
+  h1 em{font-style:italic;background:linear-gradient(100deg,var(--hot),var(--hot-2) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{max-width:58ch;color:#d9d1e8;font-size:clamp(15px,1.6vw,18px);margin:0}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:32px;align-items:start}
+  @media (max-width:860px){ .hero-grid{grid-template-columns:1fr} }
+  .stub-card{
+    background:linear-gradient(180deg,rgba(246,239,228,.05),rgba(246,239,228,.02));
+    border:1px solid var(--line);border-left:2px dashed rgba(246,239,228,.35);
+    border-radius:var(--radius);padding:20px 22px;
+  }
+  .stub-card dl{display:grid;grid-template-columns:1fr auto;gap:10px 12px;margin:0;font-size:12px}
+  .stub-card dt{color:var(--muted);align-self:center}
+  .stub-card dd{margin:0;font-family:var(--mono);font-size:14px;text-align:right;color:var(--cream)}
+  .lede strong{color:var(--cream);font-weight:600}
+
+  /* ---------- generic panel ---------- */
+  section{margin-top:38px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .grid{display:grid;gap:18px}
+  .cols-2{grid-template-columns:1fr 1fr}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:860px){ .cols-2,.cols-3{grid-template-columns:1fr} }
+
+  .panel{
+    background:linear-gradient(180deg,var(--ink-2),var(--ink-3));
+    border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  }
+  .panel h3{margin:0 0 4px;font-size:15px;letter-spacing:.01em}
+  .panel p.small{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+  /* ---------- event card ---------- */
+  .event{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap}
+  .event .name{font-family:var(--serif);font-size:clamp(22px,3vw,32px);margin:0}
+  .event dl{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:12px 0 0;font-size:13px}
+  .event dt{color:var(--muted)}
+  .event dd{margin:0;font-family:var(--mono);font-size:12.5px}
+  .stub{
+    border-left:2px dashed rgba(246,239,228,.35);padding-left:18px;min-width:150px;
+  }
+  .stub .big{font-family:var(--mono);font-size:26px;letter-spacing:-.02em}
+
+  /* ---------- controls ---------- */
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+  @media (max-width:640px){.controls{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .field .val{font-family:var(--mono);color:var(--cream)}
+  input[type=range]{width:100%;accent-color:var(--hot);height:22px}
+  input[type=number],select{
+    background:var(--ink);color:var(--cream);border:1px solid var(--line);
+    border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:13px;width:100%;
+  }
+  input[type=number]:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{
+    outline:2px solid var(--lime);outline-offset:2px;
+  }
+
+  /* ---------- chart ---------- */
+  .chart-wrap{margin-top:6px}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .axis text{fill:var(--muted);font-family:var(--mono);font-size:10px}
+  .axis line{stroke:var(--line)}
+  .curve-line{fill:none;stroke:url(#g);stroke-width:2.6;stroke-linecap:round}
+  .area{fill:url(#area);opacity:.55}
+  .marker{fill:var(--lime);stroke:var(--ink);stroke-width:2}
+  .threshold{stroke:rgba(200,242,74,.5);stroke-dasharray:4 4;stroke-width:1}
+  .tick-label{fill:var(--muted);font-family:var(--mono);font-size:10px}
+  .readout{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--muted)}
+  .readout b{display:block;font-family:var(--mono);font-size:16px;color:var(--cream);font-weight:500}
+
+  /* ---------- buttons ---------- */
+  button{
+    font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);
+    background:var(--ink-3);color:var(--cream);padding:11px 16px;transition:transform .12s ease,background .15s ease;
+  }
+  button:hover{background:#251d3c}
+  button:active{transform:translateY(1px)}
+  button.primary{
+    background:linear-gradient(135deg,var(--hot),var(--hot-2));border:none;color:#20070f;font-weight:700;
+  }
+  button.primary:hover{filter:brightness(1.06)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+
+  /* ---------- meters ---------- */
+  .meter{height:8px;border-radius:99px;background:rgba(246,239,228,.1);overflow:hidden;margin:10px 0 6px}
+  .meter > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--lime));transition:width .35s ease}
+  .meter-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+  /* ---------- program checks ---------- */
+  .checks{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .checks h4{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#d5cee4;margin-bottom:8px}
+  .check .flag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:5px;flex:none;min-width:46px;text-align:center}
+  .check .flag.ok{background:rgba(200,242,74,.16);color:var(--lime)}
+  .check .flag.no{background:rgba(255,61,129,.18);color:#ff7fae}
+
+  /* ---------- tickets ---------- */
+  .ticket{
+    position:relative;background:var(--cream);color:#1a1428;border-radius:12px;padding:14px 16px;
+    font-family:var(--mono);font-size:12.5px;display:flex;justify-content:space-between;gap:14px;align-items:center;
+  }
+  .ticket::before,.ticket::after{
+    content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--ink-2);
+    top:50%;transform:translateY(-50%);
+  }
+  .ticket::before{left:-7px}.ticket::after{right:-7px}
+  .ticket .serial{font-weight:700;letter-spacing:.08em}
+  .ticket .state{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:rgba(26,20,40,.1)}
+  .ticket.spent{opacity:.5;filter:grayscale(.6)}
+  .ticket.spent .state{background:#ff3d81;color:#fff}
+  .gate-msg{margin-top:12px;font-family:var(--mono);font-size:12.5px;min-height:20px;color:var(--lime)}
+  .gate-msg.bad{color:var(--hot-2)}
+
+  /* ---------- honesty ---------- */
+  .honest{border:1px solid rgba(200,242,74,.28);background:rgba(200,242,74,.05)}
+  .honest ul{margin:0;padding-left:18px;font-size:13.5px;color:#ded8ea}
+  .honest li{margin-bottom:8px}
+  .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-right:8px}
+  .tag.real{background:rgba(200,242,74,.18);color:var(--lime)}
+  .tag.sim{background:rgba(255,122,69,.18);color:var(--hot)}
+  .tag.pend{background:rgba(169,160,189,.2);color:#c9c1da}
+
+  .chaingrid{display:grid;gap:8px;margin:16px 0 18px}
+  .chainrow{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:baseline;font-size:12.5px}
+  .chainrow .k2{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .chainrow code{font-family:var(--mono);font-size:12px;color:#ded8ea;word-break:break-all}
+  .txlist{display:grid;gap:8px;margin-top:6px}
+  .tx{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;
+      border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--cream);
+      font-size:13px;text-decoration:none;background:rgba(246,239,228,.03)}
+  .tx:hover{background:rgba(246,239,228,.07);text-decoration:none}
+  .tx .txn{font-family:var(--mono);font-size:11px;color:var(--hot)}
+  .tx .txs{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .livefeed{margin-top:18px;border:1px solid rgba(200,242,74,.28);border-radius:12px;
+            background:rgba(200,242,74,.04);padding:14px 16px}
+  .lfhead{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;
+          letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .lfdot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(200,242,74,.15)}
+  .lfstate{margin-left:auto;color:var(--lime)}
+  .lfrows{margin-top:10px;display:grid;gap:6px}
+  .lfrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;
+         font-family:var(--mono);font-size:11.5px;color:#ded8ea;padding:5px 0;border-top:1px solid rgba(246,239,228,.07)}
+  .lfrow:first-child{border-top:none}
+  .lfrow .slot{color:var(--muted)}
+  .lfrow a{color:var(--hot);word-break:break-all}
+  footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="mark"><span class="dot"></span> Seat</div>
+    <span class="badge">Shipmas · Challenge 5 build</span>
+    <span class="badge warn" id="statusBadge">live on devnet · sample event</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <h1>Every seat is <em>a market.</em></h1>
+        <p class="lede">
+          A promoter in Lagos guesses one ticket price and hopes. Guess low and bots take the
+          first hour while touts keep the spread. Guess high and the room stays half empty.
+          <strong>Seat sells the capacity on a Meteora DBC bonding curve instead</strong> — demand
+          sets the price, fee decay prices bots out, and when the curve completes the event is
+          sold out and the leftover liquidity becomes a live resale market on DAMM v2.
+        </p>
+      </div>
+      <aside class="stub-card" aria-label="Live launch summary">
+        <div class="badge" style="margin-bottom:14px">live from the curve below</div>
+        <dl>
+          <dt>Raised if sold out</dt><dd id="hRaise">—</dd>
+          <dt>Floor → sold-out price</dt><dd id="hRange">—</dd>
+          <dt>Average paid</dt><dd id="hAvg">—</dd>
+          <dt>Seats left</dt><dd id="hLeft">—</dd>
+        </dl>
+      </aside>
+    </div>
+  </header>
+
+  <!-- EVENT -->
+  <section aria-labelledby="event-h">
+    <p class="eyebrow" id="event-h">The event</p>
+    <div class="panel event">
+      <div>
+        <h2 class="name">Eko Afrobeat Night</h2>
+        <dl>
+          <dt>Date</dt><dd>14 Feb 2027</dd>
+          <dt>Venue</dt><dd>Freedom Park, Lagos</dd>
+          <dt>Capacity</dt><dd id="evCap">2,000 seats</dd>
+          <dt>Quote asset</dt><dd>USDC</dd>
+        </dl>
+      </div>
+      <div class="stub">
+        <div class="badge warn" style="margin-bottom:10px">sample event</div>
+        <div class="big" id="evFloor">4.00 <span style="font-size:12px;color:var(--muted)">USDC floor</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">not a real listing — no tickets are on sale</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIG + CHART -->
+  <section aria-labelledby="cfg-h">
+    <p class="eyebrow" id="cfg-h">Design the launch</p>
+    <div class="grid cols-2">
+
+      <div class="panel">
+        <h3>Curve configuration</h3>
+        <p class="small">These are the same knobs a DBC config exposes: capacity, price range, segment shape, fee schedule.</p>
+        <div class="controls">
+          <div class="field">
+            <label for="cap">Capacity (seats) <span class="val" id="capVal">2000</span></label>
+            <input id="cap" type="range" min="200" max="8000" step="100" value="2000" />
+          </div>
+          <div class="field">
+            <label for="floor">Floor price (USDC) <span class="val" id="floorVal">4.00</span></label>
+            <input id="floor" type="range" min="1" max="50" step="0.5" value="4" />
+          </div>
+          <div class="field">
+            <label for="mult">Sold-out multiple <span class="val" id="multVal">5.0×</span></label>
+            <input id="mult" type="range" min="1.5" max="12" step="0.5" value="5" />
+          </div>
+          <div class="field">
+            <label for="segs">Curve segments <span class="val" id="segsVal">8</span></label>
+            <input id="segs" type="range" min="1" max="16" step="1" value="8" />
+          </div>
+          <div class="field">
+            <label for="shape">Liquidity shape</label>
+            <select id="shape">
+              <option value="even">Even across the range</option>
+              <option value="front">Heavy at the floor (early seats cheap)</option>
+              <option value="back">Heavy at the top (steep early climb)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lock">Locked liquidity at day one <span class="val" id="lockVal">40%</span></label>
+            <input id="lock" type="range" min="0" max="90" step="5" value="40" />
+          </div>
+        </div>
+
+        <div class="checks" aria-live="polite">
+          <h4>Program checks (what the chain enforces)</h4>
+          <div class="check"><span class="flag ok" id="ck1">pass</span><span>Base fee inside DBC's 0.25%–99% band at every point of the decay</span></div>
+          <div class="check"><span class="flag ok" id="ck2">pass</span><span>Curve uses <b id="ck2n">8</b> points — the program caps a config at 16</span></div>
+          <div class="check"><span class="flag ok" id="ck3">pass</span><span>≥10% of migrated liquidity locked at day one (minimum: 10%)</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>What the curve does</h3>
+        <p class="small">Price per seat as the venue fills. Every point is computed, not drawn by hand.</p>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 560 300" role="img" aria-labelledby="chartTitle chartDesc">
+            <title id="chartTitle">Price per seat against seats sold</title>
+            <desc id="chartDesc">A curve rising from the floor price to the sold-out price, with a marker showing the current position.</desc>
+            <defs>
+              <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#c8f24a"/>
+              </linearGradient>
+              <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ff3d81" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#ff3d81" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g class="axis" id="gridLines"></g>
+            <path class="area" id="areaPath" d=""></path>
+            <path class="curve-line" id="curvePath" d=""></path>
+            <line class="threshold" id="thresholdLine" x1="0" y1="0" x2="0" y2="0"></line>
+            <circle class="marker" id="marker" r="5" cx="20" cy="20"></circle>
+            <text class="tick-label" id="markerLabel" x="20" y="20"></text>
+          </svg>
+        </div>
+        <div class="readout">
+          <div>Raised if sold out <b id="rRaise">—</b></div>
+          <div>Average price <b id="rAvg">—</b></div>
+          <div>Top price <b id="rTop">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUY SIM -->
+  <section aria-labelledby="buy-h">
+    <p class="eyebrow" id="buy-h">Buy like a fan</p>
+    <div class="grid cols-2">
+      <div class="panel">
+        <h3>Buy seats on the curve</h3>
+        <p class="small">The anti-snipe fee starts high and decays. Bots pay the same fee you do.</p>
+        <div class="controls">
+          <div class="field">
+            <label for="mins">Minutes after the launch opens <span class="val" id="minsVal">3.0 min</span></label>
+            <input id="mins" type="range" min="0" max="120" step="0.5" value="3" />
+          </div>
+          <div class="field">
+            <label for="spend">Spend (USDC) <span class="val" id="spendVal">40.00</span></label>
+            <input id="spend" type="range" min="5" max="500" step="5" value="40" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="primary" id="buyBtn">Buy seats</button>
+          <button id="resetBtn">Reset</button>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="fillBar"></i></div>
+        <div class="meter-label" aria-live="polite">
+          <span id="fillText">0 seats sold</span><span id="fillPct">0% to sold out</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Last purchase</h3>
+        <p class="small" id="buyHint">Press “Buy seats” to walk the curve. Price moves because you actually bought.</p>
+        <div class="readout" id="buyResult" aria-live="polite">
+          <div>Seats bought <b id="bSeats">—</b></div>
+          <div>Price before <b id="bBefore">—</b></div>
+          <div>Price after <b id="bAfter">—</b></div>
+          <div>Fee paid <b id="bFee">—</b></div>
+        </div>
+        <p class="small" style="margin-top:16px" id="soldOutNote"></p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- DEVNET RECEIPT -->
+  <section aria-labelledby="chain-h">
+    <p class="eyebrow" id="chain-h">The real thing — this launch actually happened on devnet</p>
+    <div class="panel">
+      <h3>Live pool, real transactions</h3>
+      <p class="small">
+        A capacity token for the sample event was launched on Solana devnet with Meteora's DBC program:
+        config created, pool initialised, bought through to the sold-out threshold, then migrated into a
+        DAMM v2 pool. Every hash below opens the transaction on Solana Explorer (devnet).
+      </p>
+      <div class="chaingrid">
+        <div class="chainrow"><span class="k2">Pool</span><code>3v5nN1r352BE6zHnt9gtYU4UZVHFVp1LHczBr2QM7o43</code></div>
+        <div class="chainrow"><span class="k2">Config</span><code>G9akJGeL7sQ4VKwYpoLLVgZWTX3tvsM4gA9E7EguRLtG</code></div>
+        <div class="chainrow"><span class="k2">Base mint</span><code>38tKcLbsxcerZC1FzXgr6G5k6E8jjAw936ddrTrz4HET</code></div>
+        <div class="chainrow"><span class="k2">Quote</span><code>wrapped SOL · sold-out threshold 0.300 SOL · reached 0.300 SOL</code></div>
+        <div class="chainrow"><span class="k2">State</span><code>curve complete · migrationProgress = CreatedPool</code></div>
+      </div>
+      <div class="txlist">
+        <a class="tx" href="https://explorer.solana.com/tx/5SLZnGV7k6uxFWiKUbFjVacCBnkf9DNXKV6qJvcUsTKR6SRxrTNcTgA5x9ePiSV5891unQX8ePFoYcvxRkwux8ti?cluster=devnet" target="_blank" rel="noopener">
+          <span class="txn">01</span><span class="txl">CreateConfig2</span><span class="txs">5SLZnGV7k6ux…x8ti</span></a>
+        <a class="tx" href="https://explorer.solana.com/tx/MVnSQnPFC1MBZ8xKtA5yYS6TTbyiVa7RUy95AsPv5hrxMEaPq5AsNQKKdDH4xLnY93XbFw2WEpwrajBjucVJ7XX?cluster=devnet" target="_blank" rel="noopener">
+          <span class="txn">02</span><span class="txl">InitializeVirtualPoolWithSplToken</span><span class="txs">MVnSQnPF…VJ7XX</span></a>
+        <a class="tx" href="https://explorer.solana.com/tx/2quhFvjYgkhAY8wm3Qz5rDariJjWXycbyN4gyZKPxjiqScoJoELpJhF7E6ZkbaXAdjtjVqsAqcB3mBJeqQd1MTXv?cluster=devnet" target="_blank" rel="noopener">
+          <span class="txn">03</span><span class="txl">Swap2 — buys to 73%</span><span class="txs">2quhFvjY…MTXv</span></a>
+        <a class="tx" href="https://explorer.solana.com/tx/2Ad8brkeV7S3ksZBc4CoeQ5Ah5jcaKVaRQ9Ao2n4sXkX7eCTjDkoAL4MpFUrvQxefqUyfDUcS6GuHBkw3syoqhej?cluster=devnet" target="_blank" rel="noopener">
+          <span class="txn">04</span><span class="txl">Swap2 — completes the curve</span><span class="txs">2Ad8brke…oqhej</span></a>
+        <a class="tx" href="https://explorer.solana.com/tx/2vT4NBEmfWVCB3zeoi5nSofeZW8soQNd1XQAw5ncnbPt2yN41CfXwmQaqchSXFu3PzGTC9iByoJ5HmKoEjzwh5Ym?cluster=devnet" target="_blank" rel="noopener">
+          <span class="txn">05</span><span class="txl">MigrationDammV2 — graduated pool</span><span class="txs">2vT4NBEm…h5Ym</span></a>
+      </div>
+      <div class="livefeed" id="livefeed" aria-live="polite">
+        <div class="lfhead">
+          <span class="lfdot"></span>
+          <span>reading devnet directly</span>
+          <span class="lfstate" id="lfState">connecting…</span>
+        </div>
+        <div class="lfrows" id="lfRows"></div>
+      </div>
+
+      <p class="small" style="margin-top:14px">
+        Honest note: this devnet launch is quoted in <strong>SOL</strong>, because SOL is a natively supported
+        quote mint. The interactive panel above is denominated in USDC for readability and runs the same
+        curve maths locally — it is a model, not a second launch.
+      </p>
+    </div>
+  </section>
+
+  <!-- GATE -->
+  <section aria-labelledby="gate-h">
+    <p class="eyebrow" id="gate-h">The part most ticketing tokens skip</p>
+    <div class="grid cols-2">
+      <div class="panel">
+        <h3>The gate burns the ticket</h3>
+        <p class="small">
+          A fungible token does not by itself stop a screenshot. Redemption has to spend the
+          token, so the same ticket cannot walk in twice.
+        </p>
+        <div class="grid" style="gap:12px">
+          <div class="ticket" id="ticketA">
+            <div>
+              <div class="serial">SEAT-EKO-0042</div>
+              <div style="font-size:11px;color:#5b5470;margin-top:2px">Section GA · Eko Afrobeat Night</div>
+            </div>
+            <span class="state" id="stateA">unredeemed</span>
+          </div>
+          <div class="ticket" id="ticketB">
+            <div>
+              <div class="serial">SEAT-EKO-0043</div>
+              <div style="font-size:11px;color:#5b5470;margin-top:2px">Section GA · Eko Afrobeat Night</div>
+            </div>
+            <span class="state" id="stateB">unredeemed</span>
+          </div>
+        </div>
+        <div class="row">
+          <button id="redeemA">Redeem 0042 at the gate</button>
+          <button id="screenshotA">Show a screenshot of 0042 instead</button>
+        </div>
+        <p class="gate-msg" id="gateMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="panel honest">
+        <h3>What is real here, and what is not</h3>
+        <ul>
+          <li><span class="tag real">real</span> The curve math. Segment liquidity, quote-to-price, fees and the sold-out threshold follow the DBC formulas Meteora publishes (quote per segment = L·(√P₁−√P₀)).</li>
+          <li><span class="tag real">real</span> The constraint checks: minimum 0.25% fee, 16-segment cap, ≥10% of graduated liquidity locked at day one.</li>
+          <li><span class="tag sim">sample</span> The event, venue and promoter are invented. No tickets are on sale and no money is involved.</li>
+          <li><span class="tag sim">simulated</span> The buy panel and the gate run locally in this page. They are a working model, not a chain transaction.</li>
+          <li><span class="tag real">real</span> The devnet launch. Config, pool, buys and the DAMM v2 migration all exist on Solana devnet — five transactions, linked above, all confirmed without error.</li>
+          <li><span class="tag pend">not done</span> Mainnet. Nothing here is on mainnet, no real money is involved, and no tickets are redeemable anywhere. A devnet pool is a working demonstration, not a launch of a business.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p style="margin:0 0 8px">
+      Seat · built for Meteora Shipmas, challenge 5. Curve engine derived from the published
+      DBC formulas; no Meteora program was called to draw this page.
+    </p>
+    <p style="margin:0">
+      The honest limit: one curve does not create demand, and this is a model until the devnet
+      pool exists.
+    </p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- state ---------------- */
+  var cfg = { capacity:2000, floor:4, multiple:5, segments:8, shape:"even", lock:40 };
+  var curve = null;
+  var cursor = null;      // {seg, s}
+  var soldSeats = 0;
+
+  var el = function(id){ return document.getElementById(id); };
+
+  /* ---------------- curve engine ----------------
+     Concentrated-liquidity style segments (the DBC model):
+       quote to cross a segment = L * (sqrtP_b - sqrtP_a)
+       base  to cross a segment = L * (1/sqrtP_a - 1/sqrtP_b)
+     Segment liquidity L_i is scaled so that the whole curve sells exactly `capacity` seats.
+  ------------------------------------------------- */
+  function buildCurve(c){
+    var n = c.segments;
+    var p0 = c.floor, p1 = c.floor * c.multiple;
+    var s0 = Math.sqrt(p0), s1 = Math.sqrt(p1);
+
+    var bounds = [s0];
+    for (var i=1;i<=n;i++){
+      bounds.push(s0 + (s1 - s0) * (i/n));   // linear in sqrt-price
+    }
+
+    var w = [];
+    for (var j=0;j<n;j++){
+      var wt = 1;
+      if (c.shape === "front") wt = n - j;   // more liquidity near the floor
+      if (c.shape === "back")  wt = j + 1;   // more liquidity near the top
+      w.push(wt);
+    }
+
+    var base = [], sumBase = 0;
+    for (var k=0;k<n;k++){
+      var b = w[k] * (1/bounds[k] - 1/bounds[k+1]);
+      base.push(b); sumBase += b;
+    }
+    var lambda = c.capacity / sumBase;
+
+    var segs = [];
+    for (var m=0;m<n;m++){
+      var L = lambda * w[m];
+      segs.push({
+        a: bounds[m],
+        b: bounds[m+1],
+        L: L,
+        base: L * (1/bounds[m] - 1/bounds[m+1]),
+        quote: L * (bounds[m+1] - bounds[m])
+      });
+    }
+
+    var totalQuote = segs.reduce(function(t,s){ return t + s.quote; }, 0);
+    return { s0:s0, s1:s1, segs:segs, capacity:c.capacity, totalQuote:totalQuote };
+  }
+
+  function avgPrice(cv){ return cv.totalQuote / cv.capacity; }
+
+  // spend `net` quote (fee already removed); returns {seats, spent}
+  function fill(cv, cur, net){
+    var seats = 0, spent = 0, budget = net;
+    while (budget > 1e-9 && cur.seg < cv.segs.length){
+      var sg = cv.segs[cur.seg];
+      var costToEnd = sg.L * (sg.b - cur.s);
+      if (budget >= costToEnd){
+        seats += sg.L * (1/cur.s - 1/sg.b);
+        spent += costToEnd;
+        budget -= costToEnd;
+        cur.s = sg.b;
+        cur.seg += 1;
+      } else {
+        var sNew = cur.s + budget / sg.L;
+        seats += sg.L * (1/cur.s - 1/sNew);
+        spent += budget;
+        cur.s = sNew;
+        budget = 0;
+      }
+    }
+    return { seats:seats, spent:spent };
+  }
+
+  // exponential fee decay from start% to end% over `decayMin` minutes
+  function feeAt(minutes, startPct, endPct, decayMin){
+    var t = Math.min(1, Math.max(0, minutes / decayMin));
+    var k = Math.exp(-3.2 * t);            // smooth decay
+    var v = endPct + (startPct - endPct) * k;
+    return v / 100;
+  }
+
+  /* ---------------- formatting ---------------- */
+  function usd(x, d){ return x.toLocaleString(undefined,{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d}); }
+  function seats(x){ return Math.round(x).toLocaleString(); }
+
+  /* ---------------- chart ---------------- */
+  function priceAtSeat(cv, seat){
+    var acc = 0;
+    var s = cv.s0;
+    for (var i=0;i<cv.segs.length;i++){
+      var sg = cv.segs[i];
+      if (acc + sg.base >= seat){
+        var frac = (seat - acc) / sg.base;       // linear in sqrt price within the segment
+        var ss = sg.a + (sg.b - sg.a) * frac;
+        return ss*ss;
+      }
+      acc += sg.base; s = sg.b;
+    }
+    return cv.s1 * cv.s1;
+  }
+
+  function drawChart(){
+    var W = 560, H = 300, padL = 46, padR = 14, padT = 14, padB = 30;
+    var cv = curve;
+    var maxP = cv.s1 * cv.s1 * 1.06;
+    var minP = 0;
+    var xs = function(seat){ return padL + (W - padL - padR) * (seat / cv.capacity); };
+    var ys = function(p){ return padT + (H - padT - padB) * (1 - (p - minP) / (maxP - minP)); };
+
+    // grid + labels
+    var g = el("gridLines");
+    var grid = "";
+    for (var i=0;i<=4;i++){
+      var y = padT + (H - padT - padB) * (i/4);
+      var p = maxP * (1 - i/4);
+      grid += '<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'"/>';
+      grid += '<text x="'+(padL-8)+'" y="'+(y+3)+'" text-anchor="end">'+p.toFixed(1)+'</text>';
+    }
+    for (var j=0;j<=4;j++){
+      var x = padL + (W-padL-padR)*(j/4);
+      grid += '<text x="'+x+'" y="'+(H-10)+'" text-anchor="middle">'+seats(cv.capacity*j/4)+'</text>';
+    }
+    g.innerHTML = grid;
+
+    // curve path
+    var d = "", dArea = "";
+    for (var k=0;k<=120;k++){
+      var seat = cv.capacity * k/120;
+      var p = priceAtSeat(cv, seat);
+      var px = xs(seat), py = ys(p);
+      d += (k===0?"M":"L") + px.toFixed(1) + " " + py.toFixed(1) + " ";
+    }
+    dArea = d + "L" + xs(cv.capacity).toFixed(1) + " " + ys(0).toFixed(1) + " L" + xs(0).toFixed(1) + " " + ys(0).toFixed(1) + " Z";
+    el("curvePath").setAttribute("d", d);
+    el("areaPath").setAttribute("d", dArea);
+
+    // marker at current position
+    var curSeat = cv.capacity - remainingSeats();
+    var curP = cursor.s * cursor.s;
+    var mx = xs(Math.min(curSeat, cv.capacity)), my = ys(curP);
+    var mk = el("marker");
+    mk.setAttribute("cx", mx); mk.setAttribute("cy", my);
+    var lbl = el("markerLabel");
+    lbl.setAttribute("x", Math.min(mx + 9, W - 96));
+    lbl.setAttribute("y", Math.max(my - 9, 14));
+    lbl.textContent = curP.toFixed(2) + " USDC";
+
+    // readouts
+    el("rRaise").textContent = usd(cv.totalQuote, 0) + " USDC";
+    el("rAvg").textContent = usd(avgPrice(cv)) + " USDC";
+    el("rTop").textContent = usd(cv.s1*cv.s1) + " USDC";
+    heroStats();
+  }
+
+  function remainingSeats(){
+    var left = 0;
+    if (!cursor || cursor.seg >= curve.segs.length) return 0;
+    for (var i=cursor.seg;i<curve.segs.length;i++){
+      var sg = curve.segs[i];
+      if (i === cursor.seg) left += sg.L * (1/cursor.s - 1/sg.b);
+      else left += sg.base;
+    }
+    return left;
+  }
+
+  /* ---------------- wiring ---------------- */
+  function rebuild(keepProgress){
+    cfg.capacity = +el("cap").value;
+    cfg.floor = +el("floor").value;
+    cfg.multiple = +el("mult").value;
+    cfg.segments = +el("segs").value;
+    cfg.shape = el("shape").value;
+    cfg.lock = +el("lock").value;
+
+    el("capVal").textContent = seats(cfg.capacity);
+    el("floorVal").textContent = usd(cfg.floor);
+    el("multVal").textContent = cfg.multiple.toFixed(1) + "×";
+    el("segsVal").textContent = cfg.segments;
+    el("lockVal").textContent = cfg.lock + "%";
+    el("evCap").textContent = seats(cfg.capacity) + " seats";
+    el("evFloor").innerHTML = usd(cfg.floor) + ' <span style="font-size:12px;color:var(--muted)">USDC floor</span>';
+
+    curve = buildCurve(cfg);
+    cursor = { seg:0, s:curve.s0 };
+    soldSeats = 0;
+    el("buyResult").querySelectorAll("b").forEach(function(b){ b.textContent = "—"; });
+    el("buyHint").textContent = "Press “Buy seats” to walk the curve. Price moves because you actually bought.";
+    el("soldOutNote").textContent = "";
+    el("buyBtn").disabled = false;
+    updateFill();
+    drawChart();
+    checkConstraints();
+  }
+
+  function updateFill(){
+    var pct = curve.capacity ? (soldSeats / curve.capacity) * 100 : 0;
+    el("fillBar").style.width = Math.min(100, pct) + "%";
+    el("fillText").textContent = seats(soldSeats) + " seats sold";
+    el("fillPct").textContent = pct.toFixed(1) + "% to sold out";
+  }
+
+  function setCheck(id, ok){
+    var n = el(id);
+    n.textContent = ok ? "pass" : "fail";
+    n.className = "flag " + (ok ? "ok" : "no");
+    return ok;
+  }
+
+  function checkConstraints(){
+    // fee band: our preset decays 50% -> 1%; DBC allows 0.25% (25 bps) .. 99%
+    var feeOk  = (0.01 >= 0.0025) && (0.50 <= 0.99);
+    var segOk  = cfg.segments >= 1 && cfg.segments <= 16;
+    var lockOk = cfg.lock >= 10;
+
+    setCheck("ck1", feeOk);
+    setCheck("ck2", segOk);
+    setCheck("ck3", lockOk);
+    el("ck2n").textContent = cfg.segments;
+
+    var bad = [];
+    if (!feeOk)  bad.push("fee outside the allowed band");
+    if (!segOk)  bad.push("more than 16 curve points");
+    if (!lockOk) bad.push("locked liquidity under 10%");
+    el("statusBadge").textContent = bad.length ? "config rejected · " + bad[0]
+      : "live on devnet · sample event";
+  }
+
+  function heroStats(){
+    el("hRaise").textContent = usd(curve.totalQuote, 0) + " USDC";
+    el("hRange").textContent = usd(cfg.floor) + " → " + usd(curve.s1 * curve.s1);
+    el("hAvg").textContent = usd(avgPrice(curve)) + " USDC";
+    el("hLeft").textContent = seats(remainingSeats());
+  }
+
+  // config listeners
+  ["cap","floor","mult","segs","shape","lock"].forEach(function(id){
+    el(id).addEventListener("input", function(){ rebuild(); });
+  });
+
+  // buy
+  el("buyBtn").addEventListener("click", function(){
+    var minutes = +el("mins").value;
+    var spend = +el("spend").value;
+    el("minsVal").textContent = minutes.toFixed(1) + " min";
+    el("spendVal").textContent = usd(spend);
+
+    var feeRate = feeAt(minutes, 50, 1, 3);
+    var net = spend * (1 - feeRate);
+    var fee = spend - net;
+
+    var before = cursor.s * cursor.s;
+    var res = fill(curve, cursor, net);
+    var after = cursor.s * cursor.s;
+
+    soldSeats += res.seats;
+    if (cursor.seg >= curve.segs.length){
+      soldSeats = curve.capacity;
+      el("buyBtn").disabled = true;
+      el("soldOutNote").textContent =
+        "Curve complete. In a real launch this is where the accumulated USDC migrates into a DAMM v2 pool — " +
+        "the event is sold out and the resale market opens at " + usd(curve.s1*curve.s1) + " USDC a seat.";
+    }
+
+    el("bSeats").textContent = res.seats.toFixed(1);
+    el("bBefore").textContent = usd(before);
+    el("bAfter").textContent = usd(after);
+    el("bFee").textContent = usd(fee) + " (" + (feeRate*100).toFixed(1) + "%)";
+    el("buyHint").textContent = minutes < 3
+      ? "You bought inside the anti-snipe window, so the fee was high. A bot pays exactly the same."
+      : "Fee has decayed. Late buyers pay more per seat because the curve moved, not because they were targeted.";
+
+    updateFill();
+    drawChart();
+  });
+
+  el("mins").addEventListener("input", function(){
+    el("minsVal").textContent = (+this.value).toFixed(1) + " min";
+  });
+  el("spend").addEventListener("input", function(){
+    el("spendVal").textContent = usd(+this.value);
+  });
+  el("resetBtn").addEventListener("click", function(){ rebuild(); });
+
+  // gate
+  var spent = { A:false, B:false };
+  function renderGate(){
+    el("ticketA").classList.toggle("spent", spent.A);
+    el("stateA").textContent = spent.A ? "redeemed" : "unredeemed";
+    el("ticketB").classList.toggle("spent", spent.B);
+    el("stateB").textContent = spent.B ? "redeemed" : "unredeemed";
+  }
+  el("redeemA").addEventListener("click", function(){
+    var m = el("gateMsg");
+    if (spent.A){
+      m.className = "gate-msg bad";
+      m.textContent = "Already redeemed. The token is spent — a second entry is refused.";
+      return;
+    }
+    spent.A = true; renderGate();
+    m.className = "gate-msg";
+    m.textContent = "Ticket 0042 burned at the gate. That token can never enter again.";
+  });
+  el("screenshotA").addEventListener("click", function(){
+    var m = el("gateMsg");
+    m.className = "gate-msg bad";
+    m.textContent = spent.A
+      ? "Rejected. The screenshot shows a serial the chain already marked spent — this is the failure mode a fungible token does not fix on its own."
+      : "Accepted for now — but nothing stopped you from sending this same image to a friend. Redemption has to burn the token, or a screenshot is worth a ticket.";
+  });
+
+  /* ---------------- live chain feed ----------------
+     Reads the real devnet pool straight from the public RPC. If the RPC is
+     unreachable (offline preview, CORS), it says so instead of pretending.
+  -------------------------------------------------- */
+  var POOL = "3v5nN1r352BE6zHnt9gtYU4UZVHFVp1LHczBr2QM7o43";
+  var RPC = "https://api.devnet.solana.com";
+
+  function short(sig){
+    return sig.length > 18 ? sig.slice(0,8) + "…" + sig.slice(-6) : sig;
+  }
+
+  function liveFeed(){
+    var rowsEl = el("lfRows"), stateEl = el("lfState");
+    if (!rowsEl) return;
+    var body = {
+      jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress",
+      params: [POOL, { limit: 7 }]
+    };
+    fetch(RPC, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)
+    }).then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j.result) throw new Error("no result");
+      stateEl.textContent = j.result.length + " transactions";
+      if (!j.result.length){ rowsEl.innerHTML = '<div class="lfrow">pool has no transactions yet</div>'; return; }
+      rowsEl.innerHTML = j.result.map(function(t){
+        return '<div class="lfrow">' +
+               '<span class="slot">slot ' + Number(t.slot).toLocaleString() + '</span>' +
+               '<a href="https://explorer.solana.com/tx/' + t.signature + '?cluster=devnet" target="_blank" rel="noopener">' + short(t.signature) + '</a>' +
+               '<span>' + (t.err ? "error" : "ok") + '</span>' +
+               '</div>';
+      }).join("");
+    }).catch(function(e){
+      stateEl.textContent = "offline preview";
+      rowsEl.innerHTML = '<div class="lfrow"><span class="slot">live feed runs on the deployed site — this preview has no network access</span></div>';
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  rebuild();
+  liveFeed();
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a724428fd8e4fb8f',t:'MTc5ODY2NzQyNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a724428fd8e4fb8f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
