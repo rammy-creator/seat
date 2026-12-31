@@ -1,0 +1,15 @@
+{
+  "name": "Seat — Lagos Live Capacity",
+  "symbol": "SEAT",
+  "description": "Sample event capacity for the Seat devnet pilot. 2,000 seats of a Lagos live show sold on a Meteora Dynamic Bonding Curve: demand sets the price, and when the venue sells out the curve graduates into DAMM v2, which becomes the resale market. Devnet only. No tickets are on sale, nothing here is worth money, and no real event is attached.",
+  "twitter": "https://x.com/only_oneayomide",
+  "website": "https://rammy-creator.github.io/seat/",
+  "extensions": {
+    "network": "solana-devnet",
+    "pool": "3v5nN1r352BE6zHnt9gtYU4UZVHFVp1LHczBr2QM7o43",
+    "config": "G9akJGeL7sQ4VKwYpoLLVgZWTX3tvsM4gA9E7EguRLtG",
+    "migration": "MET_DAMM_V2",
+    "seats": 2000,
+    "soldOutThresholdLamports": 300000000
+  }
+}
